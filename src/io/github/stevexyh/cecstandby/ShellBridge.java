@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 
 /** Device-local shell worker, independent of application force-stop but not adbd lifetime. */
 public final class ShellBridge {
-    static final String VERSION = "0.3.0";
+    static final String VERSION = "0.3.1";
     static final String DIR = "/data/local/tmp/cec-standby";
     private final Profile profile;
     private final boolean active;
@@ -168,14 +168,16 @@ public final class ShellBridge {
 
     private synchronized void standby(CecEvents.Command event) {
         long now = SystemClock.elapsedRealtime();
-        if (!active || event.port != profile.port || new File(DIR, "stop").exists() || !power.isInteractive() || now - lastStandbyAt < 4000) return;
+        if (!active || new File(DIR, "stop").exists() || !power.isInteractive() || now - lastStandbyAt < 4000) return;
+        if (event.port != profile.port) { record("Ignored standby from HDMI" + event.port + ": " + event.identity); return; }
         lastStandbyAt = now;
         actions.execute(() -> {
             try {
                 String front = focusedPackage();
                 for (int i = 0; i < 4 && "unknown".equals(front); i++) { Thread.sleep(50); front = focusedPackage(); }
                 String selected = currentInput();
-                if (new File(DIR, "stop").exists() || !profile.inputId.equals(selected)) return;
+                if (new File(DIR, "stop").exists()) return;
+                if (!profile.inputId.equals(selected)) { record("Ignored standby on another input: " + selected); return; }
                 if (!power.isInteractive() || !Profile.normalizeComponent(profile.player).equals(Profile.normalizeComponent(focusedActivity()))) { record("Ignored standby outside HDMI player: " + front); return; }
                 if (profile.wakeHandoff && profile.inputId.equals(selected)) write("resume-hdmi", Long.toString(System.currentTimeMillis()));
                 wakeUntil = 0;
@@ -243,7 +245,7 @@ public final class ShellBridge {
 
     private void finishWake() { wakeUntil = 0; armed.delete(); }
     private String currentInput() throws Exception {
-        if ("tv-input-session".equals(profile.inputSource)) return TvInputs.mainSessionInput(command("dumpsys", "tv_input"));
+        if ("tv-input-session".equals(profile.inputSource)) return TvInputs.currentInput(command("dumpsys", "tv_input"));
         // Like `am start`, `settings` obtains its provider through the shell's external-provider
         // API. Context.getContentResolver() requires a registered application thread and fails
         // in app_process, even when creating a com.android.shell package context succeeds.

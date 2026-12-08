@@ -80,6 +80,30 @@ public final class TclCecEventsTest {
         check("example.input/.Passthrough/HW1".equals(TvInputs.mainSessionInput(tvInput)), "Main tv_input session selects the current input");
         check("null".equals(TvInputs.mainSessionInput(tvInput.replace("mainSessionToken: android.os.Binder@38388ff", "mainSessionToken: null"))), "No main session reports null");
         check("null".equals(TvInputs.mainSessionInput("")), "Empty dump reports null");
+        check("example.input/.Passthrough/HW1".equals(TvInputs.currentInput(tvInput)), "Hardware input reported unchanged");
+
+        String cec = "UserState (0):\n" +
+                "  sessionStateMap: ITvInputSession -> SessionState\n" +
+                "    android.os.Binder@38388ff: com.android.server.tv.TvInputManagerService$SessionState@9895aff\n" +
+                "      inputId: example.input/.Passthrough/HDMI100004\n" +
+                "  mainSessionToken: android.os.Binder@38388ff\n" +
+                "TvInputHardwareManager Info:\n" +
+                "  mConnections: deviceId -> Connection\n" +
+                "    7001: Connection{ mHardwareInfo: TvInputHardwareInfo {id=7001, type=9, audio_type=0, audio_addr=1, hdmi_port=1, cable_connection_status=0}, mInfo: null }\n" +
+                "    7002: Connection{ mHardwareInfo: TvInputHardwareInfo {id=7002, type=9, audio_type=0, audio_addr=2, hdmi_port=2, cable_connection_status=0}, mInfo: null }\n" +
+                "  mHdmiDeviceList:\n" +
+                "    CEC: logical_address: 0x04 device_type: 4 vendor_id: 4346 display_name: Apple TV power_status: 0 physical_address: 0x1000 port_id: 1\n" +
+                "  mHardwareInputIdMap: deviceId -> inputId\n" +
+                "    7001: example.input/.Passthrough/HW1\n" +
+                "    7002: example.input/.Passthrough/HW2\n" +
+                "  mHdmiInputIdMap: id -> inputId\n" +
+                "    4: example.input/.Passthrough/HDMI100004\n" +
+                "  mInputMap: inputId -> inputInfo\n";
+        check("example.input/.Passthrough/HW1".equals(TvInputs.currentInput(cec)), "CEC device input reported as its port's hardware input");
+        check("example.input/.Passthrough/HW2".equals(TvInputs.currentInput(cec.replace("port_id: 1", "port_id: 2"))), "CEC device on HDMI2 maps to HDMI2");
+        check("example.input/.Passthrough/HDMI100004".equals(TvInputs.currentInput(cec.replace("logical_address: 0x04", "logical_address: 0x08"))), "Unknown CEC device left unresolved");
+        check("example.input/.Passthrough/HDMI100004".equals(TvInputs.currentInput(cec.replace("    4: example", "    5: example"))), "Input outside the CEC map left unresolved");
+        check("null".equals(TvInputs.currentInput(cec.replace("mainSessionToken: android.os.Binder@38388ff", "mainSessionToken: null"))), "No main session still reports null");
         System.out.println("TCL CEC parser: " + checks + " checks passed");
     }
 

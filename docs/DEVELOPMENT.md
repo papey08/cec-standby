@@ -46,6 +46,6 @@ No arbitrary shell command fields are supported. Use `profiles/xiaomi-astp0.json
 
 ## Commits and publication
 
-0.1.0/code 1 is the sanitized renamed baseline from the old 0.6.3 prototype. 0.2.0/code 2 adds profiles and independent recovery. 0.3.0/code 3 adds schema 2 and the TCL/Realtek adapters. There are no binary releases. Keep namespace/version literals consistent and signing identity stable.
+0.1.0/code 1 is the sanitized renamed baseline from the old 0.6.3 prototype. 0.2.0/code 2 adds profiles and independent recovery. 0.3.0/code 3 adds schema 2 and the TCL/Realtek adapters. 0.3.1/code 4 resolves CEC device inputs to their port's hardware input. There are no binary releases. Keep namespace/version literals consistent and signing identity stable.
 
 Review staged content and run the index scanner before push. It detects common secret/private-path patterns, excluded artifacts and binary files; it is not a proof that every possible secret is absent. Manually inspect the complete tracked file set. Raw diagnostics/backups and keys stay ignored. Preserve upstream MIT attribution. Use GitHub noreply commit identity to avoid publishing a personal address.
